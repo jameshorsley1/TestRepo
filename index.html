@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2563eb">
+  <title>HelloWorld Apps</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      font-family: sans-serif;
+      gap: 1rem;
+    }
+    a {
+      font-size: 1.2rem;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.5rem;
+      background: #2563eb;
+      color: white;
+      text-decoration: none;
+      width: 10rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>HelloWorld Apps</h1>
+  <a href="HelloWorld.html">Hello World</a>
+  <a href="multiply.html">Multiply</a>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js');
+      });
+    }
+  </script>
+</body>
+</html>
