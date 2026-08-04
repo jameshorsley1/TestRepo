@@ -1,8 +1,9 @@
-const CACHE_NAME = 'helloworld-apps-v1';
+const CACHE_NAME = 'helloworld-apps-v16';
 const CACHED_URLS = [
   './index.html',
   './HelloWorld.html',
   './multiply.html',
+  './trip-planner.html',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
