@@ -8,28 +8,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <style>
-    body {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      margin: 0;
-      font-family: sans-serif;
-      gap: 1rem;
-    }
-    a {
-      font-size: 1.2rem;
-      padding: 0.75rem 1.5rem;
-      border-radius: 0.5rem;
-      background: #2563eb;
-      color: white;
-      text-decoration: none;
-      width: 10rem;
-      text-align: center;
-    }
-  </style>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/index.css">
 </head>
 <body>
   <h1>HelloWorld Apps</h1>
@@ -37,12 +17,6 @@
   <a href="multiply.html">Multiply</a>
   <a href="trip-planner.html">Trip Planner</a>
 
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('service-worker.js');
-      });
-    }
-  </script>
+  <script src="js/register-sw.js"></script>
 </body>
 </html>

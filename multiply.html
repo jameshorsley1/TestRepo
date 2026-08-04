@@ -8,30 +8,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <style>
-    body {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      margin: 0;
-      font-family: sans-serif;
-      gap: 1rem;
-    }
-    input {
-      font-size: 1.2rem;
-      padding: 0.25rem;
-      width: 8rem;
-    }
-    button {
-      font-size: 1.2rem;
-      padding: 0.5rem 1rem;
-    }
-    #result {
-      font-size: 2rem;
-    }
-  </style>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/multiply.css">
 </head>
 <body>
   <div>
@@ -42,28 +20,7 @@
   </div>
   <div id="result"></div>
 
-  <script>
-    function multiply() {
-      const values = ['num1', 'num2', 'num3']
-        .map(id => document.getElementById(id).value)
-        .filter(value => value !== '')
-        .map(parseFloat);
-      const resultEl = document.getElementById('result');
-
-      if (values.length === 0 || values.some(isNaN)) {
-        resultEl.textContent = 'Please enter at least one valid number.';
-        return;
-      }
-
-      const product = values.reduce((acc, value) => acc * value, 1);
-      resultEl.textContent = `Result: ${product}`;
-    }
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('service-worker.js');
-      });
-    }
-  </script>
+  <script src="js/pages/multiply.js"></script>
+  <script src="js/register-sw.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'helloworld-apps-v16';
+const CACHE_NAME = 'helloworld-apps-v17';
 const CACHED_URLS = [
   './index.html',
   './HelloWorld.html',
@@ -7,6 +7,13 @@ const CACHED_URLS = [
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './css/base.css',
+  './css/index.css',
+  './css/multiply.css',
+  './css/hello-world.css',
+  './css/trip-planner.css',
+  './js/register-sw.js',
+  './js/pages/multiply.js',
 ];
 
 self.addEventListener('install', (event) => {
