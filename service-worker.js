@@ -1,4 +1,4 @@
-const CACHE_NAME = 'helloworld-apps-v17';
+const CACHE_NAME = 'helloworld-apps-v18';
 const CACHED_URLS = [
   './index.html',
   './HelloWorld.html',
@@ -14,6 +14,19 @@ const CACHED_URLS = [
   './css/trip-planner.css',
   './js/register-sw.js',
   './js/pages/multiply.js',
+  './js/trip-planner/state.js',
+  './js/trip-planner/utils.js',
+  './js/trip-planner/overpass.js',
+  './js/trip-planner/map.js',
+  './js/trip-planner/routing.js',
+  './js/trip-planner/elevation.js',
+  './js/trip-planner/accommodation.js',
+  './js/trip-planner/rendering.js',
+  './js/trip-planner/waypoints.js',
+  './js/trip-planner/transit.js',
+  './js/trip-planner/storage.js',
+  './js/trip-planner/planning.js',
+  './js/trip-planner/main.js',
 ];
 
 self.addEventListener('install', (event) => {
