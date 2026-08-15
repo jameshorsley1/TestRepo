@@ -1,0 +1,276 @@
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  min-height: 100%;
+  font-family: sans-serif;
+  background: #f8fafc;
+  color: #1e293b;
+}
+/* base.css (shared by every page on this site) sets body to a centered,
+   height:100vh flex column — right for a tiny single-screen page, wrong
+   for a taller multi-section page like this one. Same override as
+   weekplate.css. */
+body {
+  display: block;
+  height: auto;
+  align-items: initial;
+  justify-content: initial;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  background: #0f766e;
+  color: white;
+}
+header h1 { font-size: 1.05rem; margin: 0 1rem 0 0; white-space: nowrap; }
+header a.home { color: white; text-decoration: none; font-size: 0.85rem; opacity: 0.85; margin-right: 0.5rem; }
+#status { width: 100%; font-size: 0.8rem; padding: 0.3rem 0; color: #fef3c7; display: none; }
+
+#tabs {
+  display: flex;
+  gap: 0.3rem;
+  padding: 0.5rem 0.9rem;
+  background: white;
+  border-bottom: 1px solid #e2e8f0;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.tab-btn {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.4rem 0.8rem;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  background: #f1f5f9;
+  color: #475569;
+}
+.tab-btn.active { background: #0f766e; color: white; }
+
+main {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1rem 0.9rem 3rem;
+}
+.tab-panel { display: none; flex-direction: column; gap: 1.4rem; }
+.tab-panel.active { display: flex; }
+
+h2 { font-size: 1.05rem; margin: 0 0 0.2rem; color: #1e293b; }
+.section-hint { font-size: 0.8rem; color: #64748b; margin: 0 0 0.6rem; line-height: 1.5; }
+
+/* --- Forms (shared field/input/button styles, same pattern as WeekPlate) --- */
+#bowelForm, #foodForm {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.6rem;
+  padding: 0.9rem 1rem;
+}
+.field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.9rem; }
+.field:last-of-type { margin-bottom: 0; }
+.field label.field-label, .field span.field-label { font-size: 0.82rem; font-weight: 600; color: #334155; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+
+.input, select.input, textarea.input {
+  font-size: 0.88rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.4rem;
+  background: white;
+  color: #1e293b;
+  width: 100%;
+  font-family: inherit;
+}
+.input:focus, select.input:focus, textarea.input:focus { outline: 2px solid #0f766e; outline-offset: 1px; }
+
+.btn {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.4rem;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.btn-primary { background: #0f766e; color: white; }
+.btn-primary:hover { background: #0c5e58; }
+.btn-secondary { background: white; border: 1px solid #cbd5e1; color: #334155; }
+.btn-secondary:hover { background: #f1f5f9; }
+.form-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+
+.checkbox-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+.checkbox-row label { display: flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; }
+
+/* --- Bristol stool type picker --- */
+.bristol-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.3rem; }
+.bristol-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.5rem 0.1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.4rem;
+  background: white;
+  cursor: pointer;
+  min-height: 2.8rem;
+}
+.bristol-btn.active { background: #0f766e; border-color: #0c5e58; }
+.bristol-btn.active .bristol-num { color: white; }
+.bristol-btn .bristol-icon { color: #475569; }
+.bristol-btn.active .bristol-icon { color: white; }
+.bristol-icon { width: 20px; height: 20px; flex-shrink: 0; }
+.bristol-num { font-size: 0.85rem; font-weight: 700; color: #334155; }
+.bristol-caption { font-size: 0.78rem; color: #64748b; margin: 0.4rem 0 0; }
+
+.bristol-guide-wrap { margin-bottom: 0.5rem; }
+.bristol-guide-wrap summary { cursor: pointer; font-weight: 600; color: #0f766e; font-size: 0.8rem; }
+.bristol-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.7rem;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 0.4rem;
+}
+.bristol-guide-item { display: flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; color: #334155; line-height: 1.3; }
+.bristol-guide-item .bristol-icon { width: 26px; height: 26px; color: #0f766e; }
+
+/* --- Urgency / ease toggle chips --- */
+.toggle-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.toggle-chip {
+  font-size: 0.8rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #334155;
+  cursor: pointer;
+}
+.toggle-chip.active { background: #0f766e; color: white; border-color: #0c5e58; }
+
+/* --- Tag chip input (food form) --- */
+.chip-input {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.4rem;
+  background: white;
+  padding: 0.4rem;
+}
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: #ccfbf1;
+  color: #0f5e56;
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.8rem;
+}
+.chip button { background: none; border: none; color: #0f5e56; cursor: pointer; font-size: 0.85rem; padding: 0; }
+.chip-input input {
+  flex: 1;
+  min-width: 8rem;
+  border: none;
+  outline: none;
+  font-size: 0.85rem;
+  padding: 0.2rem;
+}
+
+.pill { font-size: 0.72rem; background: #f1f5f9; color: #475569; padding: 0.15rem 0.55rem; border-radius: 999px; }
+
+/* --- Timeline entries (Today + History) --- */
+.entry-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.5rem;
+}
+.entry-main { display: flex; gap: 0.6rem; align-items: flex-start; min-width: 0; }
+.entry-badge { font-size: 1.1rem; flex-shrink: 0; }
+.entry-time { margin: 0; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; color: #64748b; }
+.entry-summary { margin: 0.15rem 0 0; font-size: 0.88rem; color: #1e293b; display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem; }
+.entry-flag { color: #b91c1c; font-weight: 600; }
+.entry-tags { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; }
+.entry-notes { margin: 0.3rem 0 0; font-size: 0.8rem; color: #64748b; font-style: italic; }
+.entry-actions { display: flex; gap: 0.3rem; flex-shrink: 0; }
+
+.link-btn {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.3rem;
+  color: #334155;
+  background: white;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.link-btn:hover { background: #f1f5f9; }
+.entry-delete:hover { color: #dc2626; border-color: #fecaca; }
+
+.empty-state {
+  text-align: center;
+  padding: 1.4rem 1.2rem;
+  border: 1px dashed #cbd5e1;
+  border-radius: 0.6rem;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+/* --- History tab filters --- */
+.history-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem 0.7rem;
+  align-items: end;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.6rem;
+  padding: 0.8rem 0.9rem;
+}
+.history-filters .field { margin-bottom: 0; }
+.history-filters .btn { grid-column: 1 / -1; }
+@media (min-width: 480px) {
+  .history-filters { grid-template-columns: 1fr 1fr 1fr auto; }
+  .history-filters .btn { grid-column: auto; }
+}
+
+/* --- Backup / data actions --- */
+.data-actions { background: white; border: 1px solid #e2e8f0; border-radius: 0.6rem; padding: 0.9rem 1rem; }
+.data-actions-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+
+/* --- Insights: correlation table --- */
+.table-scroll { overflow-x: auto; }
+.correlation-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; background: white; }
+.correlation-table th, .correlation-table td { padding: 0.5rem 0.6rem; text-align: left; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+.correlation-table thead th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.02em; color: #64748b; background: #f8fafc; }
+.delta-up { color: #b91c1c; font-weight: 600; }
+.delta-down { color: #0f766e; font-weight: 600; }
+
+#footnote {
+  margin-top: 0.5rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  line-height: 1.5;
+}

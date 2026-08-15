@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a9c5f">
+  <title>WeekPlate</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/weekplate.css">
+</head>
+<body>
+  <header>
+    <a class="home" href="index.html">&larr; Home</a>
+    <h1>🥗 WeekPlate</h1>
+    <div id="status"></div>
+  </header>
+
+  <nav id="tabs">
+    <button class="tab-btn active" data-tab="setup">Setup</button>
+    <button class="tab-btn" data-tab="plan">Plan</button>
+    <button class="tab-btn" data-tab="shopping">Shopping List</button>
+  </nav>
+
+  <main>
+    <!-- SETUP -->
+    <section id="tab-setup" class="tab-panel active">
+      <div>
+        <h2>Household preferences</h2>
+        <p class="section-hint">This drives every recipe WeekPlate picks for you.</p>
+
+        <div class="field">
+          <label class="field-label" for="householdSize">Household size</label>
+          <input class="input" type="number" id="householdSize" min="1" max="20" value="2">
+        </div>
+
+        <div class="field">
+          <span class="field-label">Dietary requirements</span>
+          <div class="toggle-row" id="dietFlagsRow"></div>
+          <p class="diet-caveat">Filtered by ingredients only — not a certification. Please double-check recipes yourself for halal/kosher or allergy needs.</p>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Disliked ingredients</span>
+          <div class="chip-input" id="dislikedInput">
+            <input type="text" id="dislikedDraft" placeholder="Type an ingredient and press Enter (e.g. mushrooms)">
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Cuisine preferences</span>
+          <div class="chip-input" id="cuisineInput">
+            <input type="text" id="cuisineDraft" placeholder="e.g. Italian, Thai, Australian">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="weeklyBudget">Weekly budget (AUD, optional)</label>
+            <input class="input" type="number" id="weeklyBudget" min="0" placeholder="e.g. 200">
+            <p class="diet-caveat">Soft note only — this local recipe library isn't priced, so it doesn't filter or fit recipes to this figure.</p>
+          </div>
+          <div class="field">
+            <label class="field-label" for="maxMinutesPerMeal">Max minutes per meal</label>
+            <input class="input" type="number" id="maxMinutesPerMeal" min="5" max="240" value="45">
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Which meals should WeekPlate plan?</span>
+          <p class="section-hint">Meal prep: set how many days each cook should stretch across — 1 means cook fresh every time, higher means cook once and eat leftovers on the following days. Your declared leftovers can only be worked into the day a batch is actually cooked.</p>
+          <div class="meal-type-grid">
+            <div class="meal-type-row">
+              <label><input type="checkbox" id="planBreakfast"> Breakfast</label>
+              <label class="batch-days-label">Meal-prep every <input class="input batch-days-input" type="number" id="breakfastBatchDays" min="1" max="7" value="1" disabled> day(s)</label>
+            </div>
+            <div class="meal-type-row">
+              <label><input type="checkbox" id="planLunch"> Lunch</label>
+              <label class="batch-days-label">Meal-prep every <input class="input batch-days-input" type="number" id="lunchBatchDays" min="1" max="7" value="3" disabled> day(s)</label>
+            </div>
+            <div class="meal-type-row">
+              <label><input type="checkbox" id="planDinner" checked> Dinner</label>
+              <label class="batch-days-label">Meal-prep every <input class="input batch-days-input" type="number" id="dinnerBatchDays" min="1" max="7" value="2"> day(s)</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Preferred supermarket(s)</span>
+          <div class="checkbox-row">
+            <label><input type="checkbox" id="retailerWoolworths" checked> Woolworths</label>
+            <label><input type="checkbox" id="retailerColes" checked> Coles</label>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2>Use up your leftovers</h2>
+        <p class="section-hint">List what you already have — WeekPlate actively builds meals around these rather than treating them as optional.</p>
+        <div class="leftover-add-row">
+          <input class="input" type="text" id="leftoverDraft" placeholder='e.g. "half a cabbage", "400g mince", "3 zucchini"'>
+          <button class="btn btn-primary" id="addLeftoverBtn">Add</button>
+        </div>
+        <div id="leftoverList"></div>
+      </div>
+
+      <button class="btn-generate" id="generateBtn">Generate meal plan →</button>
+
+      <p id="footnote">All planning happens in your browser: recipes are picked from a built-in local library (no LLM, no server, no account), and your preferences, leftovers and plan are saved only in this browser's localStorage. Woolworths/Coles links just open each site's search for that item — no cart access.</p>
+    </section>
+
+    <!-- PLAN -->
+    <section id="tab-plan" class="tab-panel">
+      <div id="planBanners"></div>
+      <div id="planDays"></div>
+    </section>
+
+    <!-- SHOPPING LIST -->
+    <section id="tab-shopping" class="tab-panel">
+      <div class="shopping-actions">
+        <button class="btn btn-secondary" id="copyListBtn">Copy to clipboard</button>
+        <button class="btn btn-secondary" id="exportCsvBtn">Export CSV</button>
+        <button class="btn btn-secondary" id="exportTxtBtn">Export text</button>
+      </div>
+      <div id="shoppingBanners"></div>
+
+      <div class="extras-panel">
+        <h2>Extras</h2>
+        <p class="section-hint">Snacks, drinks, breakfast staples, household or pet items — anything not tied to a recipe. These merge straight into the list below.</p>
+        <div class="extras-add-row">
+          <input class="input" type="text" id="extraName" placeholder="e.g. dishwashing liquid">
+          <input class="input extras-qty" type="number" id="extraQuantity" min="0" step="any" value="1" aria-label="Quantity">
+          <input class="input extras-unit" type="text" id="extraUnit" placeholder="each" aria-label="Unit">
+          <select class="input" id="extraAisle" aria-label="Aisle"></select>
+          <button class="btn btn-primary" id="addExtraBtn">Add</button>
+        </div>
+        <label class="extras-save-usual">
+          <input type="checkbox" id="saveAsUsual"> Save as a "usual extra" for one-tap re-adding next week
+        </label>
+        <ul class="extras-list" id="extrasList"></ul>
+        <div id="usualExtrasSection">
+          <h3 class="aisle-heading" style="margin-top:0.8rem;">Your usual extras</h3>
+          <ul class="usual-extras-list" id="usualExtrasList"></ul>
+        </div>
+      </div>
+
+      <div id="shoppingListContainer"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/weekplate/main.js"></script>
+  <script src="js/register-sw.js"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f766e">
+  <title>Bowel Log</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/bowel-log.css">
+</head>
+<body>
+  <header>
+    <a class="home" href="index.html">&larr; Home</a>
+    <h1>🩺 Bowel Log</h1>
+    <div id="status"></div>
+  </header>
+
+  <nav id="tabs">
+    <button class="tab-btn active" data-tab="log">Log</button>
+    <button class="tab-btn" data-tab="history">History</button>
+    <button class="tab-btn" data-tab="insights">Insights</button>
+  </nav>
+
+  <main>
+    <!-- LOG -->
+    <section id="tab-log" class="tab-panel active">
+      <form id="bowelForm">
+        <h2 id="bowelFormTitle">Log a bowel movement</h2>
+
+        <div class="field">
+          <label class="field-label" for="bowelTimestamp">When</label>
+          <input class="input" type="datetime-local" id="bowelTimestamp">
+        </div>
+
+        <div class="field">
+          <span class="field-label">Bristol stool type</span>
+          <details class="bristol-guide-wrap">
+            <summary>What do these mean? (Bristol Stool Chart guide)</summary>
+            <div class="bristol-guide" id="bristolGuide"></div>
+          </details>
+          <div class="bristol-grid" id="bristolGrid"></div>
+          <p class="bristol-caption" id="bristolCaption">Tap a number to select a stool type.</p>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Urgency</span>
+          <div class="toggle-row" id="urgencyRow"></div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Ease</span>
+          <div class="toggle-row" id="easeRow"></div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="bowelPain">Pain (0–10, optional)</label>
+            <input class="input" type="number" id="bowelPain" min="0" max="10">
+          </div>
+          <div class="field">
+            <span class="field-label">Flags</span>
+            <div class="checkbox-row">
+              <label><input type="checkbox" id="bowelBlood"> Blood</label>
+              <label><input type="checkbox" id="bowelMucus"> Mucus</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="bowelNotes">Notes (optional)</label>
+          <textarea class="input" id="bowelNotes" rows="2"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="bowelSubmitBtn">Add entry</button>
+          <button type="button" class="btn btn-secondary" id="bowelCancelBtn" hidden>Cancel edit</button>
+        </div>
+      </form>
+
+      <form id="foodForm">
+        <h2 id="foodFormTitle">Log food or drink</h2>
+
+        <div class="field">
+          <label class="field-label" for="foodTimestamp">When</label>
+          <input class="input" type="datetime-local" id="foodTimestamp">
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="foodName">What</label>
+          <input class="input" type="text" id="foodName" list="foodNameOptions" placeholder='e.g. "Coffee", "Greek yoghurt"'>
+          <datalist id="foodNameOptions"></datalist>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Tags (optional)</span>
+          <div class="chip-input" id="foodTagsInput">
+            <input type="text" id="foodTagDraft" list="foodTagOptions" placeholder="e.g. dairy, coffee, spicy — press Enter">
+          </div>
+          <datalist id="foodTagOptions"></datalist>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="foodQuantity">Quantity/portion (optional)</label>
+          <input class="input" type="text" id="foodQuantity" placeholder="e.g. 1 cup, 2 slices">
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="foodNotes">Notes (optional)</label>
+          <textarea class="input" id="foodNotes" rows="2"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="foodSubmitBtn">Add entry</button>
+          <button type="button" class="btn btn-secondary" id="foodCancelBtn" hidden>Cancel edit</button>
+        </div>
+      </form>
+
+      <div>
+        <h2>Today</h2>
+        <div id="todayList"></div>
+      </div>
+
+      <p id="footnote">Everything you log stays only in this browser's localStorage on this device — there's no server, no account and no analytics, so nothing is ever uploaded anywhere. Use Export on the History tab to back it up yourself.</p>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="tab-history" class="tab-panel">
+      <div class="history-filters">
+        <div class="field">
+          <label class="field-label" for="filterFrom">From</label>
+          <input class="input" type="date" id="filterFrom">
+        </div>
+        <div class="field">
+          <label class="field-label" for="filterTo">To</label>
+          <input class="input" type="date" id="filterTo">
+        </div>
+        <div class="field">
+          <label class="field-label" for="filterTag">Food tag</label>
+          <select class="input" id="filterTag"><option value="">All tags</option></select>
+        </div>
+        <button class="btn btn-secondary" id="clearFiltersBtn" type="button">Clear filters</button>
+      </div>
+
+      <div id="historyList"></div>
+
+      <div class="data-actions">
+        <h2>Backup</h2>
+        <div class="data-actions-row">
+          <button class="btn btn-secondary" id="exportJsonBtn" type="button">Export JSON (full backup)</button>
+          <button class="btn btn-secondary" id="exportCsvBtn" type="button">Export CSV</button>
+          <label class="btn btn-secondary" for="importFile">Import backup
+            <input type="file" id="importFile" accept="application/json" hidden>
+          </label>
+        </div>
+        <p class="section-hint">Exports download straight to this device via your browser. Importing only adds entries you don't already have — it never overwrites or deletes what's already here.</p>
+      </div>
+    </section>
+
+    <!-- INSIGHTS -->
+    <section id="tab-insights" class="tab-panel">
+      <div class="field">
+        <label class="field-label" for="windowHours">Look-back window (hours before each movement)</label>
+        <input class="input" type="number" id="windowHours" min="1" max="168">
+      </div>
+      <div id="insightsContent"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/bowel-log/main.js"></script>
+  <script src="js/register-sw.js"></script>
+</body>
+</html>

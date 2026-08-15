@@ -1,9 +1,11 @@
-const CACHE_NAME = 'helloworld-apps-v18';
+const CACHE_NAME = 'helloworld-apps-v23';
 const CACHED_URLS = [
   './index.html',
   './HelloWorld.html',
   './multiply.html',
   './trip-planner.html',
+  './weekplate.html',
+  './bowel-log.html',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -12,6 +14,8 @@ const CACHED_URLS = [
   './css/multiply.css',
   './css/hello-world.css',
   './css/trip-planner.css',
+  './css/weekplate.css',
+  './css/bowel-log.css',
   './js/register-sw.js',
   './js/pages/multiply.js',
   './js/trip-planner/state.js',
@@ -27,6 +31,22 @@ const CACHED_URLS = [
   './js/trip-planner/storage.js',
   './js/trip-planner/planning.js',
   './js/trip-planner/main.js',
+  './js/weekplate/utils.js',
+  './js/weekplate/state.js',
+  './js/weekplate/units.js',
+  './js/weekplate/normalizeName.js',
+  './js/weekplate/leftoverParse.js',
+  './js/weekplate/consolidate.js',
+  './js/weekplate/deepLinks.js',
+  './js/weekplate/recipes.js',
+  './js/weekplate/generator.js',
+  './js/weekplate/render.js',
+  './js/weekplate/main.js',
+  './js/bowel-log/utils.js',
+  './js/bowel-log/state.js',
+  './js/bowel-log/correlate.js',
+  './js/bowel-log/render.js',
+  './js/bowel-log/main.js',
 ];
 
 self.addEventListener('install', (event) => {
