@@ -1,0 +1,212 @@
+// WeekPlate data model.
+//
+// MVP has no login flow: each browser gets an anonymous `Household` (see
+// src/lib/household.ts), identified by a UUID cookie. `User` is modeled so
+// real auth can be layered on later without a schema rewrite, but nothing
+// in the MVP requires it.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DietFlag {
+  VEGETARIAN
+  VEGAN
+  GLUTEN_FREE
+  DAIRY_FREE
+  NUT_FREE
+  HALAL
+  KOSHER
+  LOW_CARB
+  PESCATARIAN
+}
+
+enum Retailer {
+  WOOLWORTHS
+  COLES
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+}
+
+enum AisleCategory {
+  PRODUCE
+  MEAT_SEAFOOD
+  DAIRY_EGGS
+  BAKERY
+  PANTRY
+  FROZEN
+  DRINKS
+  HOUSEHOLD
+  OTHER
+}
+
+enum LeftoverStatus {
+  UNUSED
+  PARTIALLY_USED
+  USED
+  UNPLACEABLE
+}
+
+model Household {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  users        User[]
+  preferences  Preferences?
+  leftovers    LeftoverItem[]
+  mealPlans    MealPlan[]
+  usualExtras  UsualExtra[]
+}
+
+/// Modeled for future auth; unused by the anonymous MVP flow.
+model User {
+  id          String    @id @default(uuid())
+  email       String?   @unique
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+}
+
+model Preferences {
+  id                  String     @id @default(uuid())
+  householdId         String     @unique
+  household           Household  @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  householdSize       Int        @default(2)
+  dietFlags           DietFlag[] @default([])
+  dislikedIngredients String[]   @default([])
+  cuisinePreferences  String[]   @default([])
+  weeklyBudgetAudCents Int?
+  maxMinutesPerMeal   Int        @default(45)
+  planBreakfast       Boolean    @default(false)
+  planLunch           Boolean    @default(false)
+  planDinner          Boolean    @default(true)
+  preferredRetailers  Retailer[] @default([WOOLWORTHS, COLES])
+  updatedAt           DateTime   @updatedAt
+}
+
+model LeftoverItem {
+  id             String         @id @default(uuid())
+  householdId    String
+  household      Household      @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  rawText        String
+  parsedName     String?
+  parsedQuantity Float?
+  parsedUnit     String?
+  status         LeftoverStatus @default(UNUSED)
+  unplaceableReason String?
+  mealPlanId     String?
+  mealPlan       MealPlan?      @relation(fields: [mealPlanId], references: [id], onDelete: SetNull)
+  createdAt      DateTime       @default(now())
+}
+
+model MealPlan {
+  id            String    @id @default(uuid())
+  householdId   String
+  household     Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  weekStartDate DateTime
+  createdAt     DateTime  @default(now())
+
+  slots         MealSlot[]
+  leftovers     LeftoverItem[]
+  extraItems    ExtraItem[]
+  checkedItems  CheckedItem[]
+}
+
+model MealSlot {
+  id         String   @id @default(uuid())
+  mealPlanId String
+  mealPlan   MealPlan @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+  day        Int // 0-6, 0 = plan's weekStartDate
+  mealType   MealType
+  recipeId   String
+  recipe     Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([mealPlanId, day, mealType])
+}
+
+model Recipe {
+  id                   String   @id @default(uuid())
+  name                 String
+  description          String
+  prepMinutes          Int
+  cookMinutes          Int
+  servings             Int
+  cuisine              String?
+  dietFlags            DietFlag[] @default([])
+  steps                String[]
+  caloriesPerServe     Int
+  proteinGramsPerServe Int
+  carbsGramsPerServe   Int
+  fatGramsPerServe     Int
+  usesLeftovers        Boolean  @default(false)
+  usedLeftoverNames     String[] @default([])
+  createdAt            DateTime @default(now())
+
+  ingredients RecipeIngredient[]
+  slots       MealSlot[]
+}
+
+model RecipeIngredient {
+  id             String        @id @default(uuid())
+  recipeId       String
+  recipe         Recipe        @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  name           String
+  normalizedName String
+  quantity       Float
+  unit           String
+  aisleCategory  AisleCategory
+  notes          String?
+}
+
+/// A one-off "extras" line the user quick-added onto a specific week's
+/// list (snacks, drinks, household items, etc. not tied to any recipe).
+/// Distinct from the computed/merged shopping list itself, which is
+/// derived on read by src/lib/shoppingList/consolidate.ts from Recipe
+/// ingredients + these ExtraItems + declared leftovers.
+model ExtraItem {
+  id             String        @id @default(uuid())
+  mealPlanId     String
+  mealPlan       MealPlan      @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+  name           String
+  quantity       Float         @default(1)
+  unit           String        @default("each")
+  aisleCategory  AisleCategory @default(OTHER)
+  createdAt      DateTime      @default(now())
+}
+
+/// "Already have this at home" ticks against the *merged* shopping list,
+/// keyed by the same (normalizedName, unit) identity consolidate() groups
+/// on — independent of whether the item came from a recipe or an extra.
+model CheckedItem {
+  id             String   @id @default(uuid())
+  mealPlanId     String
+  mealPlan       MealPlan @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+  normalizedName String
+  unit           String
+  createdAt      DateTime @default(now())
+
+  @@unique([mealPlanId, normalizedName, unit])
+}
+
+/// Recurring "usual extras" favourites — snacks, drinks, household items
+/// etc. that aren't tied to a recipe. One-tap re-added onto a week's list.
+model UsualExtra {
+  id            String        @id @default(uuid())
+  householdId   String
+  household     Household     @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  name          String
+  defaultQuantity Float       @default(1)
+  defaultUnit   String        @default("each")
+  aisleCategory AisleCategory @default(OTHER)
+  lastUsedAt    DateTime?
+  createdAt     DateTime      @default(now())
+}
